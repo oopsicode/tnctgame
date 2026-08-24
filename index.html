@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TNC: Arcade Odyssey (Pixel Reviewer)</title>
+  <!-- Retro Pixel Font from Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0d0d15;
+      --card-bg: #1a1a2e;
+      --border-color: #43436d;
+      --pixel-yellow: #f1c40f;
+      --pixel-green: #2ecc71;
+      --pixel-red: #e74c3c;
+      --pixel-blue: #3498db;
+      --pixel-purple: #9b59b6;
+      --pixel-white: #ecf0f1;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Press Start 2P', monospace;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--pixel-white);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(#22223b 15%, transparent 16%),
+        radial-gradient(#22223b 15%, transparent 16%);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+    }
+
+    #game-container {
+      width: 100%;
+      max-width: 800px;
+      background-color: var(--card-bg);
+      border: 6px solid var(--border-color);
+      box-shadow: 0 0 0 6px #000, 8px 8px 0px #000;
+      padding: 20px;
+      position: relative;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 4px dashed var(--border-color);
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+
+    .title {
+      color: var(--pixel-yellow);
+      font-size: 14px;
+      line-height: 1.4;
+      text-shadow: 2px 2px #000;
+    }
+
+    .score-board {
+      color: var(--pixel-green);
+      font-size: 12px;
+    }
+
+    .screen {
+      display: none;
+      animation: pixelFade 0.2s ease-in-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes pixelFade {
+      0% { opacity: 0; transform: scale(0.98); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Retro Pixel Buttons */
+    .btn {
+      background-color: #2b2b48;
+      color: var(--pixel-white);
+      border: 4px solid var(--border-color);
+      padding: 12px 18px;
+      font-size: 10px;
+      cursor: pointer;
+      margin: 8px 4px;
+      box-shadow: 4px 4px 0px #000;
+      display: inline-block;
+      text-transform: uppercase;
+      transition: transform 0.05s, background-color 0.1s;
+    }
+
+    .btn:hover {
+      background-color: var(--pixel-blue);
+      color: #fff;
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #000;
+    }
+
+    .btn-danger { background-color: #8b0000; }
+    .btn-danger:hover { background-color: var(--pixel-red); }
+
+    .btn-success { background-color: #1e824c; }
+    .btn-success:hover { background-color: var(--pixel-green); }
+
+    .btn-yellow { background-color: #d4ac0d; color: #000; }
+    .btn-yellow:hover { background-color: var(--pixel-yellow); }
+
+    /* Custom Box Styles */
+    .pixel-box {
+      background: #111122;
+      border: 4px solid var(--border-color);
+      padding: 15px;
+      margin-bottom: 15px;
+      line-height: 1.6;
+      font-size: 11px;
+    }
+
+    .timer-bar {
+      height: 12px;
+      background: var(--pixel-red);
+      width: 100%;
+      margin-bottom: 15px;
+      border: 2px solid #000;
+      transition: width 0.1s linear;
+    }
+
+    /* Specific Game Visuals */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .invest-slider {
+      width: 100%;
+      margin: 15px 0;
+    }
+
+    .network-node {
+      display: inline-block;
+      padding: 8px;
+      background: var(--pixel-purple);
+      border: 2px solid #000;
+      margin: 5px;
+      font-size: 10px;
+    }
+
+    .network-node.broken {
+      background: #555;
+      text-decoration: line-through;
+      color: var(--pixel-red);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      background: var(--pixel-yellow);
+      color: #000;
+      font-size: 8px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="game-container">
+  <div class="header-bar">
+    <div class="title">🕹️ TNC: FUTURE QUEST<br><span style="font-size: 8px; color: #888;">Q1 REVIEWER ARCADE</span></div>
+    <div class="score-board">SCORE: <span id="score-display">0</span></div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="screen-start" class="screen active">
+    <div class="pixel-box" style="text-align: center;">
+      <h2 style="color: var(--pixel-yellow); font-size: 14px;">READY PLAYER ONE?</h2>
+      <p style="font-size: 10px; line-height: 1.8;">Master Trends, Networks, Strategic Thinking, & SDGs through 6 retro minigame challenges!</p>
+    </div>
+    <div style="text-align: center; margin-top: 25px;">
+      <button class="btn btn-success" onclick="startGame()">START GAME 🚀</button>
+    </div>
+  </div>
+
+  <!-- ROUND 1: MOVE OR DIE (SPEED) -->
+  <div id="screen-r1" class="screen">
+    <span class="badge">ROUND 1: SPEED</span>
+    <div class="timer-bar" id="r1-timer"></div>
+    <div class="pixel-box">
+      <p id="r1-prompt">Loading scenario...</p>
+    </div>
+    <p style="font-size: 9px; color: var(--pixel-yellow);">QUICK! WHERE DOES IT BELONG?</p>
+    <div class="grid-3">
+      <button class="btn" onclick="checkR1('FAD')">FAD ⚡</button>
+      <button class="btn" onclick="checkR1('TREND')">TREND 📈</button>
+      <button class="btn" onclick="checkR1('MEGATREND')">MEGATREND 🌎</button>
+    </div>
+  </div>
+
+  <!-- ROUND 2: EXPOSE SDG WASHING -->
+  <div id="screen-r2" class="screen">
+    <span class="badge">ROUND 2: INVESTIGATION</span>
+    <div class="pixel-box">
+      <h3 style="color: var(--pixel-green); margin-top:0;" id="r2-company">COMPANY AD</h3>
+      <p id="r2-claim" style="color: var(--pixel-yellow);"></p>
+      <hr style="border-color: var(--border-color);">
+      <p style="color: var(--pixel-red);">🕵️ CONFIDENTIAL DOSSIER:</p>
+      <ul id="r2-facts" style="font-size: 9px; padding-left: 15px;"></ul>
+    </div>
+    <p style="font-size: 9px;">Is this company practicing legitimate sustainability or SDG-Washing?</p>
+    <button class="btn btn-danger" onclick="checkR2(true)">EXPOSE SDG-WASHING! 🚨</button>
+    <button class="btn btn-success" onclick="checkR2(false)">LEGITIMATE SUSTAINABILITY ✅</button>
+  </div>
+
+  <!-- ROUND 3: MEGATREND MARKET -->
+  <div id="screen-r3" class="screen">
+    <span class="badge">ROUND 3: STOCK MARKET</span>
+    <div class="pixel-box">
+      <p>CAPITAL: <span style="color: var(--pixel-green);" id="r3-funds">₱10,000</span></p>
+      <p id="r3-event" style="color: var(--pixel-yellow); font-size: 10px;"></p>
+    </div>
+    <p style="font-size: 9px;">Choose a Megatrend sector to invest your capital:</p>
+    <div id="r3-options" style="display: flex; flex-wrap: wrap;"></div>
+  </div>
+
+  <!-- ROUND 4: GUT VS STRATEGIC THINKING -->
+  <div id="screen-r4" class="screen">
+    <span class="badge">ROUND 4: GUT VS STRATEGY</span>
+    <div id="r4-phase1">
+      <div class="pixel-box">
+        <p style="color: var(--pixel-red);">⚡ INSTINCT PHASE (3 SECONDS!)</p>
+        <p id="r4-q1"></p>
+      </div>
+      <div class="grid-3">
+        <button class="btn" onclick="answerR4Gut('FAD')">FAD</button>
+        <button class="btn" onclick="answerR4Gut('TREND')">TREND</button>
+      </div>
+    </div>
+    <div id="r4-phase2" style="display: none;">
+      <div class="pixel-box">
+        <p style="color: var(--pixel-blue);">🧠 STRATEGIC ANALYSIS PHASE</p>
+        <p id="r4-q2"></p>
+        <div style="font-size: 9px; color: #aaa;" id="r4-evidence"></div>
+      </div>
+      <p style="font-size: 9px;">Now that you analyzed the evidence, choose your final answer:</p>
+      <button class="btn btn-yellow" onclick="checkR4Final('FAD')">IT'S A FAD</button>
+      <button class="btn btn-yellow" onclick="checkR4Final('TREND')">IT'S A TREND</button>
+    </div>
+  </div>
+
+  <!-- ROUND 5: HUMAN NETWORK -->
+  <div id="screen-r5" class="screen">
+    <span class="badge">ROUND 5: NETWORK SIMULATOR</span>
+    <div class="pixel-box">
+      <p style="color: var(--pixel-yellow);">ACTIVE NETWORK NODES:</p>
+      <div id="r5-nodes"></div>
+      <hr style="border-color: var(--border-color);">
+      <p style="color: var(--pixel-red);" id="r5-event"></p>
+    </div>
+    <p style="font-size: 9px;">Select the node most severely broken by this disruption:</p>
+    <div id="r5-choices"></div>
+  </div>
+
+  <!-- ROUND 6: GLOBALIZATION DOMINO -->
+  <div id="screen-r6" class="screen">
+    <span class="badge">ROUND 6: GLOBAL DOMINO</span>
+    <div class="pixel-box">
+      <p style="color: var(--pixel-yellow);">GLOBAL INTERDEPENDENCE CHAIN:</p>
+      <p id="r6-chain" style="font-size: 9px; color: var(--pixel-green);"></p>
+      <p id="r6-disruption" style="color: var(--pixel-red); font-size: 10px;"></p>
+    </div>
+    <p style="font-size: 9px;">Predict the primary global fallout from this severed link:</p>
+    <div id="r6-choices"></div>
+  </div>
+
+  <!-- GAME OVER / RESULTS SCREEN -->
+  <div id="screen-results" class="screen">
+    <div class="pixel-box" style="text-align: center;">
+      <h2 style="color: var(--pixel-yellow); font-size: 14px;">CAMPAIGN COMPLETE! 🏆</h2>
+      <p style="font-size: 11px;">FINAL SCORE: <span id="final-score" style="color: var(--pixel-green);">0</span> PTS</p>
+      <p id="rank-title" style="font-size: 10px; color: var(--pixel-blue);"></p>
+      <div style="text-align: left; font-size: 8px; line-height: 1.8; color: #ccc; margin-top: 15px;">
+        📌 <strong>REVIEW SUMMARY:</strong><br>
+        • Fads are short-lived & single-brand; Trends last and alter lifestyles.<br>
+        • Megatrends are interdisciplinary & span 2+ decades.<br>
+        • Strategic thinking is slow, linear, & analytical vs Intuitive gut feel.<br>
+        • SDG-washing promotes 1 SDG while harming others or hiding data.<br>
+        • Networks rely on Actors (nodes), Links (ties), and Flows.
+      </div>
+    </div>
+    <div style="text-align: center; margin-top: 15px;">
+      <button class="btn btn-success" onclick="startGame()">PLAY AGAIN 🔄</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Game State
+  let score = 0;
+  let timerInterval = null;
+
+  // Sound Effects Generator (Web Audio API)
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playBeep(type) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'correct') {
+      osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.1); // A5
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.25);
+    } else if (type === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.2);
+    } else {
+      osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.05);
+    }
+  }
+
+  function updateScore(pts) {
+    score += pts;
+    document.getElementById('score-display').innerText = score;
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function startGame() {
+    score = 0;
+    updateScore(0);
+    startRound1();
+  }
+
+  /* --- ROUND 1: TREND OR FAD --- */
+  const r1Data = [
+    { text: "“A dance suddenly becomes viral on TikTok, then disappears after two weeks.”", ans: "FAD" },
+    { text: "“Cashless QR mobile payments gradually become a everyday standard over years.”", ans: "TREND" },
+    { text: "“Global digital connectivity shifting societies worldwide over multiple decades.”", ans: "MEGATREND" }
+  ];
+  let r1Idx = 0;
+
+  function startRound1() {
+    r1Idx = 0;
+    showScreen('screen-r1');
+    loadR1Question();
+  }
+
+  function loadR1Question() {
+    if (r1Idx >= r1Data.length) {
+      startRound2();
+      return;
+    }
+    document.getElementById('r1-prompt').innerText = r1Data[r1Idx].text;
+    let timerBar = document.getElementById('r1-timer');
+    timerBar.style.width = '100%';
+    
+    let timeLeft = 100;
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft -= 2;
+      timerBar.style.width = timeLeft + '%';
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        playBeep('wrong');
+        r1Idx++;
+        loadR1Question();
+      }
+    }, 100);
+  }
+
+  function checkR1(choice) {
+    clearInterval(timerInterval);
+    if (choice === r1Data[r1Idx].ans) {
+      playBeep('correct');
+      updateScore(100);
+    } else {
+      playBeep('wrong');
+    }
+    r1Idx++;
+    loadR1Question();
+  }
+
+  /* --- ROUND 2: SDG WASHING --- */
+  function startRound2() {
+    showScreen('screen-r2');
+    document.getElementById('r2-company').innerText = "🌱 GREENBITE CORP";
+    document.getElementById('r2-claim').innerText = "“We proudly support SDG 12 (Responsible Consumption)! Buy our new 100% ECO-PACKAGING!”";
+    
+    const facts = [
+      "Packaging is biodegradable, BUT factory dumps untreated toxic waste into rivers.",
+      "Company refuses to release environmental data reports[cite: 1].",
+      "Only promotes 1 green product while 99% of business causes heavy pollution[cite: 1]."
+    ];
+    let list = document.getElementById('r2-facts');
+    list.innerHTML = '';
+    facts.forEach(f => {
+      let li = document.createElement('li');
+      li.innerText = f;
+      list.appendChild(li);
+    });
+  }
+
+  function checkR2(saidWashing) {
+    // The correct answer is true (it IS SDG-washing)
+    if (saidWashing) {
+      playBeep('correct');
+      updateScore(150); // Bonus points for catching it
+      alert("EXPOSED! 🚨 +150 PTS\nCorrect! Promoting one green initiative while harming other SDGs (like Clean Water / SDG 6) without data is classic SDG-Washing!");
+    } else {
+      playBeep('wrong');
+      alert("MISSED IT! ❌\nThis was SDG-washing! They hid pollution data and harmed water ecosystems while marketing 1 eco item[cite: 1].");
+    }
+    startRound3();
+  }
+
+  /* --- ROUND 3: MEGATREND MARKET --- */
+  function startRound3() {
+    showScreen('screen-r3');
+    document.getElementById('r3-event').innerText = "EVENT: Climate-related natural disasters are increasing rapidly across continents, disrupting agriculture![cite: 1]";
+    
+    const options = [
+      { name: "🤖 Tech Infrastructure", safe: false },
+      { name: "🌍 Climate Action & Renewables", safe: true },
+      { name: "💳 Traditional Retail Systems", safe: false }
+    ];
+
+    let optDiv = document.getElementById('r3-options');
+    optDiv.innerHTML = '';
+    options.forEach(o => {
+      let b = document.createElement('button');
+      b.className = 'btn btn-yellow';
+      b.style.width = '100%';
+      b.innerText = `INVEST IN: ${o.name}`;
+      b.onclick = () => {
+        if (o.safe) {
+          playBeep('correct');
+          updateScore(200);
+          alert("GREAT INVESTMENT! 📈 +200 PTS\nMegatrends require long-term adaptation to Earth's evolving ecosystem & climate challenges![cite: 1]");
+        } else {
+          playBeep('wrong');
+          alert("PORTFOLIO LOSS! 📉\nFailing to address the active Megatrend event (Climate shift) resulted in economic loss[cite: 1].");
+        }
+        startRound4();
+      };
+      optDiv.appendChild(b);
+    });
+  }
+
+  /* --- ROUND 4: GUT VS STRATEGY --- */
+  function startRound4() {
+    showScreen('screen-r4');
+    document.getElementById('r4-phase1').style.display = 'block';
+    document.getElementById('r4-phase2').style.display = 'none';
+    document.getElementById('r4-q1').innerText = "“A new glow-in-the-dark toy goes viral overnight on social media! Is it a Trend?”[cite: 1]";
+  }
+
+  function answerR4Gut(answer) {
+    playBeep('click');
+    // Transition immediately to strategic analysis phase
+    document.getElementById('r4-phase1').style.display = 'none';
+    document.getElementById('r4-phase2').style.display = 'block';
+    
+    document.getElementById('r4-q2').innerText = "STOP. ANALYZE THE FACTS 🔍[cite: 1]";
+    document.getElementById('r4-evidence').innerHTML = `
+      • Lifetime: Existed for only 3 weeks[cite: 1].<br>
+      • Driver: Purely driven by 'coolness' novelty[cite: 1].<br>
+      • Scope: Sold by only 1 single brand[cite: 1].<br>
+      • Need: Does not solve any fundamental human need[cite: 1].
+    `;
+  }
+
+  function checkR4Final(choice) {
+    if (choice === 'FAD') {
+      playBeep('correct');
+      updateScore(150);
+      alert("STRATEGIC VICTORY! 🧠 +150 PTS\nYour initial gut reaction may react to the hype, but Strategic Analysis breaks down facts (short duration, single brand = Fad)[cite: 1]!");
+    } else {
+      playBeep('wrong');
+      alert("INCORRECT! ❌\nDespite initial popularity, the analytical evidence proves it's a short-lived Fad[cite: 1].");
+    }
+    startRound5();
+  }
+
+  /* --- ROUND 5: HUMAN NETWORK --- */
+  function startRound5() {
+    showScreen('screen-r5');
+    const nodes = ["Student", "School", "TikTok", "Family", "Government"];
+    let nDiv = document.getElementById('r5-nodes');
+    nDiv.innerHTML = nodes.map(n => `<span class="network-node">${n}</span>`).join('');
+    
+    document.getElementById('r5-event').innerText = "DISRUPTION: “TikTok server infrastructure permanently shuts down globally.”[cite: 1]";
+    
+    const choicesDiv = document.getElementById('r5-choices');
+    choicesDiv.innerHTML = '';
+    
+    const options = [
+      { text: "Information & Influence flows between Student <-> TikTok collapse[cite: 1]", correct: true },
+      { text: "Government legal system completely stops functioning", correct: false }
+    ];
+
+    options.forEach(o => {
+      let b = document.createElement('button');
+      b.className = 'btn';
+      b.style.width = '100%';
+      b.innerText = o.text;
+      b.onclick = () => {
+        if (o.correct) {
+          playBeep('correct');
+          updateScore(150);
+          alert("NETWORK ANALYZED! 🔗 +150 PTS\nIn network theory, removing an Actor node breaks specific Links and Information Flows to connected actors[cite: 1]!");
+        } else {
+          playBeep('wrong');
+        }
+        startRound6();
+      };
+      choicesDiv.appendChild(b);
+    });
+  }
+
+  /* --- ROUND 6: GLOBALIZATION DOMINO --- */
+  function startRound6() {
+    showScreen('screen-r6');
+    document.getElementById('r6-chain').innerText = "🇨🇳 Factory → 📱 Components → 🇵🇭 Consumers → 🌐 Global Social Network[cite: 1]";
+    document.getElementById('r6-disruption').innerText = "DOMINO FAILURE: “Subsea fiber-optic internet cables are cut.”[cite: 1]";
+
+    const cDiv = document.getElementById('r6-choices');
+    cDiv.innerHTML = '';
+
+    const choices = [
+      { text: "Global exchange of information & interconnected digital services halt[cite: 1]", correct: true },
+      { text: "Local manual farming entirely ceases immediately", correct: false }
+    ];
+
+    choices.forEach(c => {
+      let b = document.createElement('button');
+      b.className = 'btn btn-yellow';
+      b.style.width = '100%';
+      b.innerText = c.text;
+      b.onclick = () => {
+        if (c.correct) {
+          playBeep('correct');
+          updateScore(200);
+          alert("DOMINO EFFECT UNDERSTOOD! 🌎 +200 PTS\nGlobalization creates deep interdependence; severing technology links disrupts global networks[cite: 1]!");
+        } else {
+          playBeep('wrong');
+        }
+        finishGame();
+      };
+      cDiv.appendChild(b);
+    });
+  }
+
+  /* --- FINISH GAME --- */
+  function finishGame() {
+    showScreen('screen-results');
+    document.getElementById('final-score').innerText = score;
+    let rank = "TNCT NOVICE 🐣";
+    if (score >= 800) rank = "MASTER OF MEGATRENDS 🧙‍♂️⚡";
+    else if (score >= 500) rank = "STRATEGIC THINKER 🧠 LEVEL 2";
+    
+    document.getElementById('rank-title').innerText = "RANK ACHIEVED: " + rank;
+  }
+</script>
+</body>
+</html>
